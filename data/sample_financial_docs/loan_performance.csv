@@ -1,0 +1,6 @@
+loan_id,borrower_segment,loan_amount,status,default_risk
+L001,Small Business,120000,Current,Low
+L002,Real Estate,350000,Late,Medium
+L003,Consumer,25000,Current,Low
+L004,Small Business,200000,Default Watch,High
+L005,Healthcare,180000,Current,Low
