@@ -7,6 +7,11 @@ from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
 from google import genai
 
+from src.governance import (
+    build_governance_record,
+    calculate_overall_confidence
+)
+
 
 load_dotenv()
 
@@ -62,12 +67,19 @@ def retrieve_documents(question, collection_name=DEFAULT_COLLECTION, n_results=5
         ),
         start=1
     ):
+        governance_record = build_governance_record(
+            text=doc,
+            metadata=metadata,
+            distance=distance
+        )
+
         retrieved.append({
             "source_number": i,
             "text": doc,
             "metadata": metadata,
             "citation": format_citation(metadata),
-            "distance": distance
+            "distance": distance,
+            "governance": governance_record
         })
 
     return retrieved
@@ -88,23 +100,30 @@ def generate_answer(question, retrieved_docs):
     context_blocks = []
 
     for doc in retrieved_docs:
+        governance = doc["governance"]
+
         context_blocks.append(
             f"[Source {doc['source_number']}]\n"
             f"Citation: {doc['citation']}\n"
-            f"Content: {doc['text']}"
+            f"Confidence Score: {governance['confidence_score']}\n"
+            f"Document Version: {governance['document_version']}\n"
+            f"Ingestion Date: {governance['ingestion_date']}\n"
+            f"Source Passage: {doc['text']}"
         )
 
     context = "\n\n".join(context_blocks)
 
     prompt = f"""
-You are an enterprise financial knowledge assistant.
+You are an enterprise AI governance and compliance assistant for financial services.
 
 Answer the user's question using only the retrieved financial documents below.
 Do not use outside knowledge.
-If the answer is not found in the documents, say:
+
+If the answer is not found in the retrieved documents, say:
 "I could not find this information in the uploaded documents."
 
-When you use information from a source, include the source citation in the answer.
+When using a source, include its citation.
+Keep the answer clear, concise, and business-friendly.
 
 Retrieved documents:
 {context}
@@ -112,7 +131,7 @@ Retrieved documents:
 User question:
 {question}
 
-Answer clearly and briefly:
+Answer:
 """
 
     response = client.models.generate_content(
@@ -134,12 +153,14 @@ def answer_question(question, collection_name=DEFAULT_COLLECTION):
     answer = generate_answer(question, retrieved_docs)
 
     response_time = time.perf_counter() - start_time
+    overall_confidence = calculate_overall_confidence(retrieved_docs)
 
     return {
         "question": question,
         "answer": answer,
         "collection": collection_name,
         "response_time_seconds": round(response_time, 3),
+        "response_confidence": overall_confidence,
         "sources": [
             {
                 "source_number": doc["source_number"],
@@ -147,7 +168,12 @@ def answer_question(question, collection_name=DEFAULT_COLLECTION):
                 "file_name": doc["metadata"].get("file_name"),
                 "file_type": doc["metadata"].get("file_type"),
                 "section": doc["metadata"].get("section"),
-                "distance": doc["distance"]
+                "distance": doc["distance"],
+                "confidence_score": doc["governance"]["confidence_score"],
+                "document_version": doc["governance"]["document_version"],
+                "document_source": doc["governance"]["document_source"],
+                "ingestion_date": doc["governance"]["ingestion_date"],
+                "source_passage": doc["governance"]["source_passage"]
             }
             for doc in retrieved_docs
         ]

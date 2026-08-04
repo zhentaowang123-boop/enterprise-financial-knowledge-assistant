@@ -1,22 +1,119 @@
-# Enterprise Financial Knowledge Assistant
+# Enterprise AI Governance & Compliance Assistant
 
-This project is an enterprise-style financial knowledge assistant built with Retrieval-Augmented Generation (RAG). It allows users to upload financial documents, organize them into searchable collections, ask questions, receive answers with source citations, and review usage data through an admin dashboard.
+This project extends the Enterprise Financial Knowledge Assistant into an enterprise-grade AI governance and compliance platform for financial services. The system uses Retrieval-Augmented Generation (RAG) to answer questions from financial documents while adding governance, traceability, role-based access, audit logging, evaluation metrics, and administrative dashboards.
 
 ## Project Objective
 
-The goal of this project is to expand a basic RAG assistant into a more practical enterprise knowledge platform for financial services.
+The objective of this project is to build a financial knowledge assistant that can answer questions from uploaded documents while supporting responsible AI use in an enterprise environment.
+
+The system is designed to demonstrate:
+
+* Document ingestion and retrieval
+* Role-based access control
+* Source citations and source passages
+* Document version and ingestion tracking
+* Confidence scores for retrieved information
+* Compliance and audit logging
+* Knowledge management dashboard
+* AI evaluation metrics
+* Governance documentation
+
+## Key Features
+
+### 1. RAG-Based Financial Question Answering
+
+Users can ask questions about uploaded financial documents. The system retrieves relevant document passages from ChromaDB and uses Gemini API to generate grounded answers.
+
+### 2. Multi-Format Document Support
 
 The application supports:
 
-* Uploading multiple financial documents
-* Reading PDF, Word, CSV, and Excel files
-* Organizing documents into searchable collections
-* Retrieving relevant document content
-* Generating answers using Gemini API
-* Showing source citations for each answer
-* Maintaining conversation history
-* Saving user feedback
-* Displaying usage statistics in an admin dashboard
+* PDF
+* Word `.docx`
+* CSV
+* Excel `.xlsx` / `.xls`
+
+### 3. Role-Based Access Control
+
+The system includes four user roles:
+
+* Administrator
+* Compliance Officer
+* Financial Advisor
+* Read-only User
+
+Each role has different permissions for uploading documents, asking questions, viewing governance information, and accessing audit/dashboard features.
+
+### 4. AI Governance Layer
+
+The system tracks governance metadata for retrieved information, including:
+
+* Document version
+* Document source
+* Ingestion date
+* Source passage
+* Retrieval confidence score
+* Response confidence score
+
+### 5. Source Citations
+
+Each AI response includes citations showing where the supporting information came from.
+
+Example citations:
+
+```text
+quarterly_financial_report.pdf, page 1
+financial_risk_policy.docx, paragraph chunk 0
+loan_performance.csv, row 4
+investment_portfolio_summary.xlsx, sheet Holdings, row 1
+```
+
+### 6. Compliance and Audit Logging
+
+The system logs:
+
+* Timestamp
+* User role
+* User question
+* Retrieved documents
+* AI response
+* Response confidence
+* Response time
+* Source citations
+
+Audit logs are saved locally and displayed in the dashboard.
+
+### 7. Knowledge Management Dashboard
+
+The dashboard displays:
+
+* Number of documents
+* Document categories
+* Upload history
+* Most frequently asked topics
+* Retrieval success rate
+* Average response time
+* Average response confidence
+* User role activity
+* Feedback statistics
+* Audit logs
+
+### 8. AI Evaluation Framework
+
+The evaluation framework measures:
+
+* Retrieval accuracy
+* Citation accuracy
+* Hallucination rate
+* User satisfaction estimate
+* Average response latency
+
+Evaluation results are saved in:
+
+```bash
+evaluation/governance_evaluation_results.csv
+evaluation/evaluation_report.md
+```
 
 ## Tech Stack
 
@@ -39,6 +136,10 @@ enterprise-financial-knowledge-assistant/
 ├── app.py
 ├── admin_dashboard.py
 ├── src/
+│   ├── auth.py
+│   ├── governance.py
+│   ├── audit_logger.py
+│   ├── evaluation_metrics.py
 │   ├── document_loader.py
 │   ├── ingest.py
 │   ├── rag_assistant.py
@@ -46,27 +147,25 @@ enterprise-financial-knowledge-assistant/
 │   ├── analytics.py
 │   └── __init__.py
 ├── data/
-│   ├── uploaded_docs/
 │   ├── sample_financial_docs/
+│   ├── uploaded_docs/
 │   └── logs/
 ├── scripts/
 │   └── create_sample_docs.py
-├── reports/
+├── governance/
+│   └── AI_Governance_Documentation.md
 ├── evaluation/
+│   ├── evaluation_report.md
+│   └── governance_evaluation_results.csv
+├── diagrams/
+│   └── architecture_diagram.md
+├── reports/
+│   └── Executive_Report.md
 ├── requirements.txt
 ├── README.md
 ├── .env.example
 └── .gitignore
 ```
-
-## Supported File Types
-
-The application supports the following financial document formats:
-
-* PDF
-* Word documents: `.docx`
-* CSV files
-* Excel files: `.xlsx`, `.xls`
 
 ## Setup Instructions
 
@@ -77,13 +176,13 @@ conda create -n ragassistant python=3.11 -y
 conda activate ragassistant
 ```
 
-Install the required packages:
+Install packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root folder:
+Create a `.env` file in the project root:
 
 ```env
 GOOGLE_API_KEY=your_google_ai_studio_api_key_here
@@ -94,26 +193,17 @@ The `.env` file should not be uploaded to GitHub.
 
 ## Create Sample Financial Documents
 
-This project includes a script that creates sample financial documents for testing.
-
 Run:
 
 ```bash
 python scripts/create_sample_docs.py
 ```
 
-This creates sample files in:
+This creates sample financial documents in:
 
 ```bash
 data/sample_financial_docs/
 ```
-
-The sample documents include:
-
-* Quarterly financial report PDF
-* Financial risk policy Word document
-* Loan performance CSV file
-* Investment portfolio Excel file
 
 ## Build the Vector Database
 
@@ -123,7 +213,7 @@ Run:
 python -m src.ingest
 ```
 
-This reads the sample financial documents, creates text embeddings, and stores them in a local ChromaDB vector database.
+This loads the sample financial documents, creates embeddings, and stores them in ChromaDB.
 
 ## Run the Main Application
 
@@ -133,26 +223,27 @@ Run:
 streamlit run app.py
 ```
 
-The main application allows users to:
+The main app supports:
 
-* Upload financial documents
-* Select document collections
-* Ask financial questions
-* Receive AI-generated answers
-* View source citations
-* Give Helpful or Not Helpful feedback
-* See conversation history
+* User role selection
+* Financial document upload
+* RAG-based question answering
+* Source citations
+* Governance details
+* Conversation history
+* Helpful / Not Helpful feedback
 
 Example questions:
 
 ```text
 What was the Q2 revenue?
+What was the Q2 operating margin?
 Which loan has high default risk?
 When is liquidity risk considered high?
-What was the Q2 operating margin?
+What is the allocation to US Equities?
 ```
 
-## Run the Admin Dashboard
+## Run the Governance Dashboard
 
 Run:
 
@@ -160,76 +251,90 @@ Run:
 streamlit run admin_dashboard.py
 ```
 
-The admin dashboard shows:
+The dashboard shows document management, audit logs, user role activity, response confidence, retrieval success rate, feedback statistics, and frequently asked topics.
 
-* Number of uploaded documents
-* Number of user questions
-* Average response time
-* Most frequently asked topics
-* Helpful vs Not Helpful feedback statistics
-* Question logs
-* Feedback logs
+## Run AI Evaluation
 
-## Source Citations
-
-The assistant returns citations with each answer. The citation shows where the retrieved information came from.
-
-Examples:
-
-```text
-quarterly_financial_report.pdf, page 1
-financial_risk_policy.docx, paragraph chunk 0
-loan_performance.csv, row 4
-investment_portfolio_summary.xlsx, sheet Holdings, row 1
-```
-
-## Feedback Feature
-
-Users can mark answers as:
-
-* Helpful
-* Not Helpful
-
-The feedback is saved locally in:
+Run:
 
 ```bash
-data/logs/feedback.csv
+python -m src.evaluation_metrics
 ```
 
-Question logs are saved in:
+This generates:
 
 ```bash
-data/logs/questions.csv
+evaluation/governance_evaluation_results.csv
+evaluation/evaluation_report.md
 ```
 
-These logs are used by the admin dashboard.
+## Architecture Diagram
+
+The architecture diagram is available at:
+
+```bash
+diagrams/architecture_diagram.md
+```
+
+## Governance Documentation
+
+The AI governance documentation is available at:
+
+```bash
+governance/AI_Governance_Documentation.md
+```
+
+## Security Notes
+
+This project is a prototype. It uses sample financial documents and should not be used with confidential client data without stronger security controls.
+
+Important production improvements would include:
+
+* Real user login
+* Database-level permissions
+* Secure document storage
+* Encrypted audit logs
+* Role-based document access
+* Deployment monitoring
+* Automated testing
+* Stronger confidence calibration
 
 ## Limitations
 
-This is a prototype and not a production system. Current limitations include:
+Current limitations include:
 
-* The system uses sample financial documents, not real confidential company data.
-* Citations show document name and section, but not detailed paragraph-level highlighting.
-* The retrieval method is simple and may return some less relevant sources.
-* There is no user authentication or role-based access control yet.
-* The app stores logs locally instead of using a production database.
-* Important financial decisions should still be reviewed by a human.
+* Role-based access is simulated in the Streamlit interface.
+* Logs are stored locally as CSV files.
+* Confidence scores are based on vector distance and are only prototype-level.
+* The citation system shows document and section, but not exact highlighted sentences.
+* The system uses sample financial documents instead of real enterprise data.
+* There is no production deployment setup yet.
 
 ## Future Improvements
 
 Future improvements could include:
 
-* User login and role-based access
-* Better document management
-* More detailed citation highlighting
-* Retrieval accuracy metrics
+* Document version history
+* Citation confidence scoring
+* Conversation memory across sessions
+* User authentication
+* Role-based document permissions
+* Audit log export
 * Automated testing
 * Performance benchmarking
-* Cloud database integration
-* Support for larger document collections
-* Exportable reports
-* More advanced topic analytics
+* Cloud deployment
+* Monitoring dashboard
+* More advanced retrieval evaluation
 
-## Notes
+## Demo Video
 
-This project is designed as a learning prototype for enterprise AI applications in financial services. It demonstrates how document upload, retrieval, AI-generated answers, citations, feedback, and admin analytics can work together in a practical RAG system.
+A five-minute demonstration video should show:
+
+1. Main application launch
+2. User role selection
+3. Document upload and indexing
+4. Question answering with citations
+5. Governance details and source passages
+6. Feedback submission
+7. Audit / knowledge management dashboard
+8. Evaluation report and documentation
