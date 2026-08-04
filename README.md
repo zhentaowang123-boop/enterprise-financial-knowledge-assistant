@@ -325,16 +325,3 @@ Future improvements could include:
 * Cloud deployment
 * Monitoring dashboard
 * More advanced retrieval evaluation
-
-## Demo Video
-
-A five-minute demonstration video should show:
-
-1. Main application launch
-2. User role selection
-3. Document upload and indexing
-4. Question answering with citations
-5. Governance details and source passages
-6. Feedback submission
-7. Audit / knowledge management dashboard
-8. Evaluation report and documentation
